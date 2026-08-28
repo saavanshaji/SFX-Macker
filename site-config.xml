@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<siteConfig>
+  <site>
+    <url>https://sfxmacker.com</url>
+    <title>SFX Maker</title>
+    <description>Advanced procedural sound design studio with custom uplifters — created by Saavan</description>
+    <language>en-US</language>
+    <version>2026.08.28</version>
+  </site>
+
+  <contact>
+    <author>Saavan</author>
+    <email>contact@sfxmacker.com</email>
+  </contact>
+
+  <license>
+    <name>MIT</name>
+    <url>https://sfxmacker.com/LICENSE</url>
+  </license>
+
+  <analytics>
+    <googleAnalyticsId></googleAnalyticsId>
+    <!-- Add your analytics id if needed -->
+  </analytics>
+
+  <paths>
+    <homepage>/index.html</homepage>
+    <license>/LICENSE</license>
+    <docs>/DOC.md</docs>
+    <sitemap>/sitemap.xml</sitemap>
+    <configJson>/config.json</configJson>
+    <configYaml>/config.yaml</configYaml>
+    <configToml>/config.toml</configToml>
+    <configXaml>/config.xaml</configXaml>
+  </paths>
+
+  <presets>
+    <targetCount>90</targetCount>
+    <collapsedShow>12</collapsedShow>
+  </presets>
+
+  <audio>
+    <defaultSampleRate>44100</defaultSampleRate>
+    <defaultBitDepth>16</defaultBitDepth>
+  </audio>
+
+  <security>
+    <xContentTypeOptions>nosniff</xContentTypeOptions>
+    <xFrameOptions>DENY</xFrameOptions>
+  </security>
+
+  <deployment>
+    <lastUpdated>2026-08-28</lastUpdated>
+    <notes>Place this file at the site root. Use sitemap.xml for search engines.</notes>
+  </deployment>
+</siteConfig>

@@ -1,0 +1,2291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script>
+    window["__codeletBootstrap__"]=JSON.parse('{"A":"A","B":"20260828-05-5fe3063","C":{"Abril Fatface":"YACgEZbkUVE,0","Alfa Slab One":"YACgEYS9sJU,0","Anton":"YACgEcYqQ-A,0","Archivo":"YAHO2-t-jNE,0","Arial":"YAGyDvJ_4Ts,0","Bebas Neue":"YACgESME5ew,0","Bricolage Grotesque":"YAFyMcdwzpc,0","Canva Sans":"YAFLd8sKbwc,2","Caveat":"YALBs2ploWQ,0","Comic Sans MS":"YAHO2VMiyZo,0","Cormorant Garamond":"YAFdJhX-538,0","Courier New":"YAGzXiGs0_8,0","DM Sans":"YAD1aU3sLnI,0","DM Serif Display":"YAD1aYG82rc,0","Forum":"YACgEcnnqB4,0","Fraunces":"YAEul-FRQw4,0","Georgia":"YAGzXkO0pEM,0","Helvetica Neue":"YAFcf6CtJfI,0","Impact":"YAFcfnjI7Vk,0","Inter":"YAFdJvSyp_k,3","Iowan Old Style":"YAGNIFa8j9o,0","Jacques Francois":"YAHO2a5g66Q,0","JetBrains Mono":"YAFdJksXcAk,0","Libre Baskerville":"YACgEUFdPdA,0","Manrope":"YAHO2b2feC4,0","Merriweather":"YACgEXvHxxs,0","Montserrat":"YADLjI9qxTA,0","Nunito":"YACgEX8C5Gg,0","Oleo Script":"YACgEQQ14jI,0","Phantom Sans":"YAHO2E8Pb88,0","Playfair Display":"YACgEYmuCJE,0","Poppins":"YAFdJjbTu24,1","Press Start 2P":"YAFyGr-8pmQ,0","Quicksand":"YADWjpfPmdk,0","Raleway":"YACgEVg3xZg,0","Segoe UI":"YAHNdRD1Klw,0","Source Sans 3":"YAG4lO1Mj10,0","Spectral":"YAHO2rVUHIM,0","Times New Roman":"YAGzXW3gftg,0","Times":"YAGzXW3gftg,0","Ubuntu":"YACgERDU--Q,0","Work Sans":"YAGXhLOKv44,0","Yellowtail":"YACgEYG4kG4,0","ui-monospace":"YADlN8CFZ8Q,0","ui-sans-serif":"YACkoN-xg4g,0"}}');
+  </script>
+
+  <script src="/_sdk/50d846425a1e5082.telemetry_sdk.js"></script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>SFX Maker — Procedural Sound Studio</title>
+
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Audio Waveform Bars -->
+    <rect x="8" y="24" width="6" height="16" rx="3" fill="#6366F1"/>
+    <rect x="18" y="14" width="6" height="36" rx="3" fill="#818CF8"/>
+    <rect x="28" y="6" width="6" height="52" rx="3" fill="#4F46E5"/>
+    <rect x="38" y="18" width="6" height="28" rx="3" fill="#818CF8"/>
+    <rect x="48" y="26" width="6" height="12" rx="3" fill="#6366F1"/>
+  </svg>
+
+  <style>
+    :root{
+      --ink:#090d14;
+      --panel:#111824;
+      --line:#263447;
+      --mute:#8e9bad;
+      --cyan:#79d9d2;
+      --lime:#d7f56b;
+      --red:#ff8278
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      background:#090d14;
+      color:#edf4f7;
+      font-family:"DM Sans",sans-serif
+    }
+
+    button,input,select{
+      font:inherit
+    }
+
+    button{
+      cursor:pointer
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible{
+      outline:2px solid var(--lime);
+      outline-offset:2px
+    }
+
+    .studio-bg{
+      background-color:var(--ink);
+      background-image:
+        linear-gradient(rgba(121,217,210,.045) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(121,217,210,.045) 1px,transparent 1px);
+      background-size:32px 32px
+    }
+
+    .glass{
+      background:rgba(17,24,36,.86);
+      border:1px solid rgba(130,155,181,.2);
+      box-shadow:0 18px 50px rgba(0,0,0,.22);
+      backdrop-filter:blur(14px)
+    }
+
+    .tech{
+      font-family:"Space Mono",monospace;
+      letter-spacing:.08em
+    }
+
+    .panel-title{
+      font:700 11px "Space Mono",monospace;
+      letter-spacing:.13em;
+      color:#8e9bad
+    }
+
+    .range{
+      accent-color:var(--cyan);
+      width:100%
+    }
+
+    .range-row{
+      display:grid;
+      grid-template-columns:128px 1fr 52px;
+      gap:10px;
+      align-items:center;
+      font-size:12px
+    }
+
+    .value{
+      font:700 11px "Space Mono",monospace;
+      color:var(--lime);
+      text-align:right
+    }
+
+    .mood{
+      border:1px solid #2a394d;
+      background:#0d131d;
+      color:#afbdca;
+      min-height:62px;
+      transition:.18s;
+      position:relative;
+      overflow:hidden
+    }
+
+    .mood:hover,
+    .mood.active{
+      border-color:var(--cyan);
+      color:white;
+      background:#14202d;
+      box-shadow:inset 0 0 24px rgba(121,217,210,.08)
+    }
+
+    .mood.active:after{
+      content:"";
+      position:absolute;
+      bottom:0;
+      left:0;
+      right:0;
+      height:2px;
+      background:var(--lime)
+    }
+
+    .tiny-btn{
+      border:1px solid #34445a;
+      background:#101824;
+      color:#c7d5df;
+      padding:.48rem .65rem;
+      font:700 10px "Space Mono",monospace;
+      letter-spacing:.06em
+    }
+
+    .tiny-btn:hover{
+      border-color:var(--cyan);
+      color:white
+    }
+
+    .primary{
+      background:var(--lime);
+      color:#10140d;
+      font-weight:800;
+      letter-spacing:.08em
+    }
+
+    .primary:hover{
+      filter:brightness(1.08)
+    }
+
+    .fx{
+      border:1px solid #29394c;
+      background:#0d141e;
+      padding:10px
+    }
+
+    .fx.on{
+      border-color:#79d9d2;
+      background:#13232a
+    }
+
+    .fx-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font:700 10px "Space Mono",monospace;
+      letter-spacing:.08em
+    }
+
+    .meter{
+      height:8px;
+      background:#1a2635;
+      overflow:hidden
+    }
+
+    .meter i{
+      display:block;
+      height:100%;
+      width:0;
+      background:linear-gradient(90deg,#79d9d2,#d7f56b,#ff8278);
+      transition:width .08s
+    }
+
+    canvas{
+      width:100%;
+      display:block;
+      background:#080d14;
+      border:1px solid #263447
+    }
+
+    .node{
+      animation:float 5s ease-in-out infinite
+    }
+
+    .node:nth-child(2){
+      animation-delay:-2s
+    }
+
+    .node:nth-child(3){
+      animation-delay:-3.5s
+    }
+
+    @keyframes float{
+      50%{
+        transform:translateY(-14px);
+        opacity:.5
+      }
+    }
+
+    @keyframes pulse{
+      50%{
+        opacity:1;
+        filter:drop-shadow(0 0 6px #79d9d2)
+      }
+    }
+
+    .path-live{
+      animation:pulse 1s infinite;
+      color:var(--lime)!important
+    }
+
+    .intro-line{
+      height:1px;
+      background:linear-gradient(90deg,transparent,#79d9d2,transparent);
+      animation:scan 4s linear infinite
+    }
+
+    @keyframes scan{
+      from{
+        transform:translateX(-35%)
+      }
+      to{
+        transform:translateX(35%)
+      }
+    }
+
+    .key{
+      min-width:38px;
+      height:96px;
+      background:#dae6e9;
+      color:#15202b;
+      border:1px solid #81959b;
+      border-radius:0 0 6px 6px;
+      font:700 12px "Space Mono",monospace;
+      display:flex;
+      align-items:flex-end;
+      justify-content:center;
+      padding:9px;
+      transition:.08s
+    }
+
+    .key:active,
+    .key.down{
+      background:var(--lime);
+      transform:translateY(2px)
+    }
+
+    .key.black{
+      background:#13202c;
+      color:#d7f56b;
+      height:58px;
+      margin-left:-18px;
+      margin-right:-18px;
+      z-index:2;
+      min-width:31px
+    }
+
+    @media(max-width:700px){
+      .range-row{
+        grid-template-columns:96px 1fr 42px
+      }
+
+      .key{
+        min-width:27px;
+        height:74px
+      }
+
+      .key.black{
+        min-width:22px;
+        height:46px;
+        margin-left:-12px;
+        margin-right:-12px
+      }
+
+      .desktop-label{
+        display:none
+      }
+    }
+
+    /* New styles for custom uplifter samples */
+    .sample-card {
+      border: 1px solid #29394c;
+      background: #0d141e;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 4px;
+    }
+
+    .sample-card:hover {
+      border-color: #79d9d2;
+    }
+
+    .sample-name {
+      font: 700 10px "Space Mono", monospace;
+      color: #8e9bad;
+      margin-bottom: 5px;
+    }
+
+    .sample-actions {
+      display: flex;
+      gap: 5px;
+    }
+
+    .sample-btn {
+      border: 1px solid #34445a;
+      background: #101824;
+      color: #c7d5df;
+      padding: 0.25rem 0.5rem;
+      font: 700 9px "Space Mono", monospace;
+      cursor: pointer;
+    }
+
+    .sample-btn:hover {
+      border-color: #79d9d2;
+      color: white;
+    }
+
+    .sample-btn[disabled] {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(.6);
+    }
+  </style>
+
+  <script src="/_sdk/b3bf9e8ac58e6ad6.data_sdk.js"></script>
+  <script src="/_sdk/a6de989e8af05ea5.resizing_sdk.js"></script>
+</head>
+
+<body
+  data-template-id="__page-root"
+  class="w-full min-h-screen studio-bg"
+  style="background:rgb(9,13,20);"
+>
+
+<section
+  id="intro"
+  class="w-full min-h-screen relative overflow-hidden flex items-center justify-center px-5"
+>
+
+  <div class="absolute inset-0 opacity-30">
+    <div class="intro-line mt-[16%]"></div>
+    <div class="intro-line mt-24"></div>
+    <div class="intro-line mt-40"></div>
+  </div>
+
+  <div class="node absolute top-[18%] left-[14%] w-3 h-3 rounded-full bg-[#79d9d2]"></div>
+  <div class="node absolute bottom-[18%] right-[16%] w-3 h-3 rounded-full bg-[#d7f56b]"></div>
+  <div class="node absolute top-[30%] right-[22%] w-2 h-2 rounded-full bg-[#ff8278]"></div>
+
+  <main class="relative w-full max-w-4xl text-center">
+
+    <p
+      data-template-id="intro-kicker"
+      class="canva-text tech text-xs text-[#79d9d2] mb-5"
+      style="color:rgb(121,217,210);font-weight:700;font-size:16px;"
+    >
+      SAAVAN / PROCEDURAL AUDIO SYSTEMS
+    </p>
+
+    <h1
+      data-template-id="intro-title"
+      class="canva-text text-6xl sm:text-8xl font-bold tracking-tight"
+      style="color:rgb(237,244,247);font-weight:700;font-size:32px;"
+    >
+      SFX Maker
+    </h1>
+
+    <div
+      class="flex justify-center gap-1 mt-5 h-12 items-end"
+      aria-hidden="true"
+    >
+      <i class="w-2 bg-[#79d9d2] h-4"></i>
+      <i class="w-2 bg-[#79d9d2] h-8"></i>
+      <i class="w-2 bg-[#d7f56b] h-11"></i>
+      <i class="w-2 bg-[#79d9d2] h-6"></i>
+      <i class="w-2 bg-[#79d9d2] h-9"></i>
+      <i class="w-2 bg-[#d7f56b] h-5"></i>
+      <i class="w-2 bg-[#79d9d2] h-10"></i>
+    </div>
+
+    <h2
+      data-template-id="intro-tagline"
+      class="canva-text mt-7 text-2xl sm:text-3xl font-semibold"
+      style="color:rgb(215,245,107);font-weight:700;font-size:24px;"
+    >
+      Create. Shape. Sound.
+    </h2>
+
+    <p
+      data-template-id="intro-description"
+      class="canva-text mt-3 text-[#aebdca]"
+      style="color:rgb(174,189,202);font-size:16px;"
+    >
+      Advanced procedural sound design studio with custom uplifters
+    </p>
+
+    <div class="mt-8 space-y-1 text-sm">
+
+      <p
+        data-template-id="intro-credit"
+        class="canva-text text-[#d7f56b]"
+        style="color:rgb(215,245,107);font-weight:600;font-size:16px;"
+      >
+        Created by Saavan
+      </p>
+
+      <p
+        data-template-id="intro-student"
+        class="canva-text text-[#8e9bad]"
+        style="color:rgb(142,155,202);font-size:16px;"
+      >
+        A student-built sound design project
+      </p>
+
+    </div>
+
+    <div class="flex flex-wrap justify-center gap-3 mt-10">
+
+      <button
+        id="enterBtn"
+        data-template-id="enter-button"
+        class="canva-button primary px-6 py-3"
+      >
+        ENTER STUDIO
+      </button>
+
+      <button
+        id="exploreBtn"
+        data-template-id="explore-button"
+        class="canva-button tiny-btn px-6 py-3"
+      >
+        EXPLORE SFX
+      </button>
+
+    </div>
+
+    <button
+      id="skipBtn"
+      data-template-id="skip-button"
+      class="canva-button mt-6 text-xs underline text-[#8e9bad]"
+    >
+      Skip intro
+    </button>
+
+  </main>
+</section>
+
+<div id="studio" class="hidden w-full min-h-screen">
+
+<header
+  data-template-id="studio-header"
+  class="canva-header glass sticky top-0 z-30 px-4 py-3"
+>
+
+  <div class="max-w-7xl mx-auto flex flex-wrap gap-3 items-center justify-between">
+
+    <div>
+
+      <h1
+        data-template-id="studio-title"
+        class="canva-text font-bold tracking-tight"
+        style="font-size:32px;"
+      >
+        SFX MAKER
+      </h1>
+
+      <p
+        data-template-id="studio-subtitle"
+        class="canva-text tech text-[10px] text-[#79d9d2]"
+      >
+        ADVANCED PROCEDURAL SOUND DESIGN STUDIO
+      </p>
+
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+
+      <input
+        id="projectName"
+        data-template-id="project-input"
+        class="canva-input bg-[#0b111a] border border-[#33445a] p-2 text-xs w-36"
+        type="text"
+        placeholder="Untitled SFX"
+      >
+
+      <button id="newProject" class="canva-button tiny-btn">
+        NEW PROJECT
+      </button>
+
+      <button id="saveProject" class="canva-button tiny-btn">
+        SAVE PROJECT
+      </button>
+
+      <button id="loadProject" class="canva-button tiny-btn">
+        LOAD PROJECT
+      </button>
+
+      <input
+        id="loadFile"
+        type="file"
+        accept=".json"
+        class="hidden"
+      >
+
+      <button id="clearProject" class="canva-button tiny-btn">
+        CLEAR PROJECT
+      </button>
+
+      <button id="aboutBtn" class="canva-button tiny-btn">
+        ABOUT
+      </button>
+
+    </div>
+
+  </div>
+
+  <p
+    id="projectStatus"
+    class="max-w-7xl mx-auto mt-2 text-[10px] tech text-[#8e9bad]"
+  >
+    UNSAVED PROJECT · READY FOR AUDIO
+  </p>
+
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+
+<section
+  data-template-id="custom-samples-section"
+  class="canva-section glass p-4"
+>
+  <div class="flex justify-between items-center gap-3">
+    <div>
+      <h2 class="canva-text font-bold" style="font-size:24px;">
+        CUSTOM UPLIFTER SAMPLES
+      </h2>
+      <p class="canva-text text-xs text-[#8e9bad]">
+        Upload and preview your own uplifter samples (e.g., <code>uplifter-sfx.wav</code> or <code>lunar-uplifter-fx.mp3</code>).
+      </p>
+    </div>
+    <button id="addSampleBtn" class="canva-button tiny-btn">
+      + ADD SAMPLE
+    </button>
+    <input id="sampleUpload" type="file" accept="audio/*" class="hidden">
+  </div>
+
+  <div id="sampleLibrary" class="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+    <!-- Custom samples will appear here -->
+  </div>
+</section>
+
+<section
+  data-template-id="moods-section"
+  class="canva-section glass p-4"
+>
+
+  <div class="flex justify-between items-center gap-3">
+
+    <div>
+
+      <h2 class="canva-text font-bold" style="font-size:24px;">
+        SFX MOODS
+      </h2>
+
+      <p class="canva-text text-xs text-[#8e9bad]">
+        Select an engine. Each mood uses a distinct procedural synthesis behaviour.
+      </p>
+
+    </div>
+
+    <button id="helpBtn" class="canva-button tiny-btn">
+      ? MOOD HELP
+    </button>
+
+  </div>
+
+  <div
+    id="moodHelp"
+    class="hidden mt-3 p-3 border border-[#294256] bg-[#0d1922] text-sm"
+  >
+    <strong class='text-[#d7f56b]'>UPLIFTER</strong>
+    — Creates rising SFX designed for builds, transitions and musical drops. <strong>Optimized for uplifting sounds like your uploaded files.</strong>
+  </div>
+
+  <div
+    id="moodGrid"
+    class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mt-4"
+  >
+
+    <button class="mood active" data-mood="UPLIFTER">UPLIFTER</button>
+    <button class="mood" data-mood="DOWNLIFTER">DOWNLIFTER</button>
+    <button class="mood" data-mood="IMPACT">IMPACT</button>
+    <button class="mood" data-mood="RISER">RISER</button>
+    <button class="mood" data-mood="DROP">DROP</button>
+    <button class="mood" data-mood="GLITCH">GLITCH</button>
+    <button class="mood" data-mood="LASER">LASER</button>
+    <button class="mood" data-mood="CUSTOM_SAMPLE">CUSTOM SAMPLE</button>
+
+    <!-- 13 new moods -->
+    <button class="mood" data-mood="BREEZE">BREEZE</button>
+    <button class="mood" data-mood="TENSION">TENSION</button>
+    <button class="mood" data-mood="HUM">HUM</button>
+    <button class="mood" data-mood="TWINKLE">TWINKLE</button>
+    <button class="mood" data-mood="METALLIC">METALLIC</button>
+    <button class="mood" data-mood="GLASS">GLASS</button>
+    <button class="mood" data-mood="SUSPENSE">SUSPENSE</button>
+    <button class="mood" data-mood="ECHO">ECHO</button>
+    <button class="mood" data-mood="DRONE">DRONE</button>
+    <button class="mood" data-mood="RUMBLE">RUMBLE</button>
+    <button class="mood" data-mood="SWISH">SWISH</button>
+    <button class="mood" data-mood="ZAP">ZAP</button>
+    <button class="mood" data-mood="ETHER">ETHER</button>
+  </div>
+
+</section>
+
+<section
+  data-template-id="generator-section"
+  class="canva-panel glass p-4"
+>
+
+  <div class="flex flex-wrap gap-3 justify-between items-center">
+
+    <div>
+
+      <h2
+        id="generatorTitle"
+        class="canva-text font-bold"
+        style="font-size:24px;"
+      >
+        UPLIFTER GENERATOR
+      </h2>
+
+      <p
+        id="generatorDesc"
+        class="canva-text text-xs text-[#8e9bad]"
+      >
+        Pitch sweep, noise layer, filter motion and increasing intensity. <strong>Optimized for uplifters like your files.</strong>
+      </p>
+
+    </div>
+
+    <div class="flex gap-2">
+
+      <button id="surprise" class="canva-button tiny-btn">
+        ✦ SURPRISE ME
+      </button>
+
+      <button id="generate" class="canva-button primary px-5 py-2">
+        GENERATE UPLIFTER
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-x-10 gap-y-3 mt-5">
+
+    <label class="range-row">
+      Duration
+      <input class="range" id="duration" type="range" min=".5" max="30" step=".1" value="6">
+      <span class="value" id="durationV">6.0s</span>
+    </label>
+
+    <label class="range-row">
+      Start Pitch
+      <input class="range" id="startPitch" type="range" min="20" max="2000" step="10" value="80">
+      <span class="value" id="startPitchV">80Hz</span>
+    </label>
+
+    <label class="range-row">
+      End Pitch
+      <input class="range" id="endPitch" type="range" min="100" max="10000" step="100" value="4000">
+      <span class="value" id="endPitchV">4000Hz</span>
+    </label>
+
+    <label class="range-row">
+      Curve
+      <select id="curve" class="bg-[#0c131d] border border-[#33445a] p-1 text-xs">
+        <option>Exponential</option>
+        <option>Linear</option>
+        <option>Logarithmic</option>
+        <option>S-Curve</option>
+        <option>Custom</option>
+      </select>
+      <span class="value">MODE</span>
+    </label>
+
+    <label class="range-row">
+      Noise
+      <input class="range" id="noise" type="range" min="0" max="100" value="40">
+      <span class="value" id="noiseV">40%</span>
+    </label>
+
+    <label class="range-row">
+      Tone
+      <input class="range" id="tone" type="range" min="0" max="100" value="60">
+      <span class="value" id="toneV">60%</span>
+    </label>
+
+    <label class="range-row">
+      Distortion
+      <input class="range" id="drive" type="range" min="0" max="100" value="15">
+      <span class="value" id="driveV">15%</span>
+    </label>
+
+    <label class="range-row">
+      Reverb
+      <input class="range" id="reverb" type="range" min="0" max="100" value="40">
+      <span class="value" id="reverbV">40%</span>
+    </label>
+
+    <label class="range-row">
+      Stereo
+      <input class="range" id="stereo" type="range" min="0" max="200" value="120">
+      <span class="value" id="stereoV">120%</span>
+    </label>
+
+    <label class="range-row">
+      Intensity
+      <input class="range" id="intensity" type="range" min="0" max="100" value="85">
+      <span class="value" id="intensityV">85%</span>
+    </label>
+
+  </div>
+
+</section>
+
+<section class="grid xl:grid-cols-3 gap-5">
+
+<div
+  data-template-id="timeline-section"
+  class="canva-panel glass p-4 xl:col-span-2"
+>
+
+  <div class="flex flex-wrap justify-between gap-2">
+
+    <h2 class="canva-text font-bold" style="font-size:24px;">
+      SFX TIMELINE
+    </h2>
+
+    <span
+      id="readyState"
+      class="tech text-xs text-[#8e9bad]"
+    >
+      NO SFX GENERATED
+    </span>
+
+  </div>
+
+  <canvas id="waveCanvas" height="190" class="mt-3"></canvas>
+
+  <div class="flex justify-between tech text-[10px] text-[#718195] mt-1">
+    <span>START</span>
+    <span id="timeMarks">0s · 1s · 2s · 3s</span>
+    <span>TIME →</span>
+  </div>
+
+  <div class="flex flex-wrap gap-2 mt-4">
+
+    <button id="play" class="canva-button tiny-btn">▶ PLAY</button>
+    <button id="pause" class="canva-button tiny-btn">Ⅱ PAUSE</button>
+    <button id="stop" class="canva-button tiny-btn">■ STOP</button>
+    <button id="restart" class="canva-button tiny-btn">↺ RESTART</button>
+    <button id="zoomOut" class="canva-button tiny-btn">− ZOOM</button>
+    <button id="zoomIn" class="canva-button tiny-btn">+ ZOOM</button>
+    <button id="freeze" class="canva-button tiny-btn">FREEZE</button>
+
+  </div>
+
+  <div class="grid sm:grid-cols-2 gap-4 mt-3 text-xs">
+
+    <label>
+      Trim start
+      <input id="trimStart" class="range" type="range" min="0" max="100" value="0">
+    </label>
+
+    <label>
+      Trim end
+      <input id="trimEnd" class="range" type="range" min="0" max="100" value="100">
+    </label>
+
+  </div>
+
+</div>
+
+<aside
+  data-template-id="export-section"
+  class="canva-panel glass p-4"
+>
+
+  <h2 class="canva-text font-bold" style="font-size:24px;">
+    EXPORT SFX
+  </h2>
+
+  <p class="canva-text text-xs text-[#8e9bad] mt-1">
+    Native WAV encoder. MP3 export depends on unavailable browser encoders.
+  </p>
+
+  <label class="block text-xs mt-5">
+    Format
+    <select
+      id="format"
+      class="mt-1 w-full bg-[#0c131d] border border-[#33445a] p-2"
+    >
+      <option>WAV</option>
+      <option disabled>MP3 — unsupported</option>
+    </select>
+  </label>
+
+  <label class="block text-xs mt-3">
+    Bit depth
+    <select
+      id="bitDepth"
+      class="mt-1 w-full bg-[#0c131d] border border-[#33445a] p-2"
+    >
+      <option value="16">16-bit</option>
+      <option value="24">24-bit</option>
+    </select>
+  </label>
+
+  <label class="block text-xs mt-3">
+    Sample rate
+    <select
+      id="sampleRate"
+      class="mt-1 w-full bg-[#0c131d] border border-[#33445a] p-2"
+    >
+      <option value="44100">44100 Hz</option>
+      <option value="48000">48000 Hz</option>
+    </select>
+  </label>
+
+  <button
+    id="exportBtn"
+    class="canva-button primary w-full mt-5 py-3"
+  >
+    EXPORT WAV
+  </button>
+
+  <p
+    id="exportStatus"
+    class="text-xs text-[#8e9bad] mt-3"
+  >
+    Generate an SFX to export.
+  </p>
+
+</aside>
+
+</section>
+
+<section
+  data-template-id="analysis-section"
+  class="canva-section glass p-4"
+>
+
+  <h2
+    class="canva-text font-bold mb-3"
+    style="font-size:24px;"
+  >
+    LIVE AUDIO ANALYSIS
+  </h2>
+
+  <div class="grid md:grid-cols-2 xl:grid-cols-4 gap-3">
+
+    <div>
+
+      <p class="panel-title mb-2">OSCILLOSCOPE</p>
+
+      <canvas id="scope" height="100"></canvas>
+
+    </div>
+
+    <div>
+
+      <p class="panel-title mb-2">
+        FFT SPECTRUM · 20Hz—20kHz
+      </p>
+
+      <canvas id="fft" height="100"></canvas>
+
+      <p class="tech text-[8px] text-[#718195] flex justify-between">
+        <span>20</span>
+        <span>50</span>
+        <span>100</span>
+        <span>250</span>
+        <span>500</span>
+        <span>1K</span>
+        <span>2K</span>
+        <span>5K</span>
+        <span>10K</span>
+        <span>20K</span>
+      </p>
+
+    </div>
+
+    <div class="space-y-4">
+
+      <div>
+
+        <p class="panel-title mb-2">PEAK METER</p>
+
+        <div class="meter">
+          <i id="peakBar"></i>
+        </div>
+
+      </div>
+
+      <div>
+
+        <p class="panel-title mb-2">RMS METER</p>
+
+        <div class="meter">
+          <i id="rmsBar"></i>
+        </div>
+
+      </div>
+
+      <div>
+
+        <p class="panel-title mb-2">STEREO METER</p>
+
+        <div class="meter">
+          <i id="stereoBar"></i>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="border border-[#263447] p-4">
+
+      <p class="panel-title">
+        FREQUENCY DISPLAY
+      </p>
+
+      <p
+        id="freqDisplay"
+        class="tech text-3xl text-[#d7f56b] mt-4"
+      >
+        — Hz
+      </p>
+
+      <p
+        id="audioState"
+        class="tech text-[10px] text-[#8e9bad] mt-3"
+      >
+        AUDIO IDLE
+      </p>
+
+    </div>
+
+  </div>
+
+</section>
+
+<section
+  data-template-id="effects-section"
+  class="canva-section glass p-4"
+>
+
+  <h2
+    class="canva-text font-bold"
+    style="font-size:24px;"
+  >
+    EFFECTS RACK
+  </h2>
+
+  <div
+    id="effectsRack"
+    class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2 mt-4"
+  ></div>
+
+</section>
+
+<section
+  data-template-id="engine-section"
+  class="canva-section glass p-4"
+>
+
+  <h2
+    class="canva-text font-bold"
+    style="font-size:24px;"
+  >
+    ADVANCED SYNTH ENGINE
+  </h2>
+
+  <div class="grid md:grid-cols-2 xl:grid-cols-5 gap-2 mt-3">
+
+    <div class="fx">
+      <p class="fx-head">OSCILLATOR A <span>SINE</span></p>
+    </div>
+
+    <div class="fx">
+      <p class="fx-head">OSCILLATOR B <span>SAW</span></p>
+    </div>
+
+    <div class="fx">
+      <p class="fx-head">NOISE GENERATOR <span>WHITE</span></p>
+    </div>
+
+    <div class="fx">
+      <p class="fx-head">FM ENGINE <span>ACTIVE</span></p>
+    </div>
+
+    <div class="fx">
+      <p class="fx-head">AM ENGINE <span>ACTIVE</span></p>
+    </div>
+
+    <div class="fx">
+      <p class="fx-head">PITCH ENVELOPE <span>CURVE</span></p>
+    </div>
+
+    <div class="fx">
+      <p class="fx-head">FILTER <span>LP 12dB</span></p>
+    </div>
+
+    <div class="fx">
+      <p class="fx-head">AMPLITUDE ENV <span>ADSR</span></p>
+    </div>
+
+    <div class="fx">
+      <p class="fx-head">LFO <span>SYNC</span></p>
+    </div>
+
+    <div class="fx">
+      <p class="fx-head">MASTER <span>0.0dB</span></p>
+    </div>
+
+  </div>
+
+  <div
+    id="signalPath"
+    class="tech mt-4 text-center text-[11px] text-[#718195] leading-7"
+  >
+    OSC A ↓ OSC B ↓ FM / AM ↓ NOISE ↓ FILTER ↓ ENVELOPE ↓ GLITCH ↓ EFFECTS ↓ MASTER ↓ OUTPUT
+  </div>
+
+</section>
+
+<section class="grid lg:grid-cols-2 gap-5">
+
+<div
+  data-template-id="preset-section"
+  class="canva-panel glass p-4"
+>
+
+  <h2
+    class="canva-text font-bold"
+    style="font-size:24px;"
+  >
+    PRESETS · MUSIC / CINEMATIC / GAMING / SCI-FI / GLITCH / TRANSITIONS
+  </h2>
+
+  <div
+    class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4"
+    id="presetGrid"
+  ></div>
+
+</div>
+
+<div
+  data-template-id="keyboard-section"
+  class="canva-panel glass p-4"
+>
+
+  <h2
+    class="canva-text font-bold"
+    style="font-size:24px;"
+  >
+    KEYBOARD SYNTH
+  </h2>
+
+  <p class="canva-text text-xs text-[#8e9bad] mt-1">
+    Play with mouse, touch, or A–M and Z–M keyboard keys.
+  </p>
+
+  <div
+    id="keyboard"
+    class="flex justify-center mt-4 overflow-x-auto pb-2"
+  ></div>
+
+</div>
+
+</section>
+
+</main>
+
+<!-- FOOTER WITH DESIGNED WITH CANVA -->
+
+<footer
+  data-template-id="studio-footer"
+  class="canva-footer max-w-7xl mx-auto px-4 py-8 text-center text-xs text-[#718195]"
+  style="background:rgb(9,13,20);"
+>
+
+  <span
+    data-template-id="footer-credit"
+    class="canva-text"
+    style="color:rgb(113,129,149);font-weight:400;font-size:16px;"
+  >
+    SFX Maker · Created by Saavan · A student-built sound design project
+  </span>
+
+  <span
+    data-template-id="canva-credit"
+    class="canva-text"
+    style="color:rgb(113,129,149);font-weight:400;font-size:16px;"
+  >
+    · Designed with Canva
+  </span>
+
+</footer>
+
+</div>
+
+<aside
+  id="aboutPanel"
+  class="hidden fixed z-40 inset-0 bg-black/70 p-4 flex items-center justify-center"
+  role="dialog"
+  aria-modal="true"
+>
+
+  <div
+    data-template-id="about-panel"
+    class="canva-panel glass max-w-md w-full p-6 relative"
+  >
+
+    <button
+      id="closeAbout"
+      aria-label="Close About panel"
+      class="absolute right-4 top-4 text-[#8e9bad]"
+    >
+      ×
+    </button>
+
+    <h2
+      data-template-id="about-title"
+      class="canva-text font-bold text-2xl"
+    >
+      SFX Maker
+    </h2>
+
+    <p
+      data-template-id="about-description"
+      class="canva-text mt-3 text-[#bed0d8]"
+    >
+      Advanced procedural sound design studio with custom uplifter support.
+    </p>
+
+    <p
+      data-template-id="about-credit"
+      class="canva-text mt-5 text-[#d7f56b]"
+    >
+      Created by Saavan
+    </p>
+
+    <p
+      data-template-id="about-student"
+      class="canva-text mt-1 text-sm text-[#8e9bad]"
+    >
+      A student-built project focused on procedural audio and creative sound design.
+    </p>
+
+    <a
+      data-template-id="about-link"
+      class="canva-link inline-block mt-6 text-[#79d9d2] underline"
+      href="https://sfxmacker.com/"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      https://sfxmacker.com/
+    </a>
+
+  </div>
+
+</aside>
+
+<script src="/_sdk/c6bcadf20ce5820f.editing_sdk.js"></script>
+
+<script>
+
+// Core SFX Maker Logic
+const $ = id => document.getElementById(id);
+
+const params = {
+  duration: 6,
+  startPitch: 80,
+  endPitch: 4000,
+  curve: "Exponential",
+  noise: 40,
+  tone: 60,
+  drive: 15,
+  reverb: 40,
+  stereo: 120,
+  intensity: 85
+};
+
+const effects = [
+  ["DISTORTION", "distortion", 20],
+  ["BIT CRUSH", "bitcrush", 18],
+  ["FILTER", "filter", 75],
+  ["REVERB", "reverbFx", 30],
+  ["DELAY", "delay", 18],
+  ["CHORUS", "chorus", 25],
+  ["FLANGER", "flanger", 20],
+  ["PHASER", "phaser", 35],
+  ["TREMOLO", "tremolo", 15],
+  ["PITCH", "pitch", 50],
+  ["STEREO WIDTH", "width", 100]
+];
+
+let mood = "UPLIFTER";
+let buffer = null;
+let ctx = null;
+let analyser = null;
+let liveSource = null;
+let pausedAt = 0;
+let startedAt = 0;
+let zoom = 1;
+let frozen = false;
+let customSamples = [];
+
+let effectState = Object.fromEntries(
+  effects.map(e => [
+    e[1],
+    {
+      on: false,
+      val: e[2]
+    }
+  ])
+);
+
+const help = {
+  UPLIFTER: "Creates rising SFX designed for builds, transitions and musical drops. Optimized for uplifters like your uploaded files.",
+  DOWNLIFTER: "Descending pitch and energy with a controlled decay.",
+  IMPACT: "Sub oscillator, transient noise, distorted body and cinematic tail.",
+  RISER: "Configurable tonal, noise, exponential and synth-rise behaviour.",
+  DROP: "Builds tension, then releases into a low-frequency impact.",
+  GLITCH: "Stutters, digital bursts, crushed texture and rapid modulation.",
+  LASER: "High-frequency FM pitch sweep for synthetic laser movement.",
+  WHOOSH: "Filtered noise shaped by a wide stereo envelope.",
+  SWEEP: "Tonal/noise sweep with animated filter movement.",
+  HIT: "Short musical transient with a tonal body.",
+  BASS: "Low oscillator, pitch envelope and saturated weight.",
+  "SCI-FI": "Metallic FM harmonics and unusual electronic motion.",
+  ROBOT: "Mechanical modulation with robotic pitched texture.",
+  CHAOS: "Unpredictable but musically usable electronic fragments.",
+  CUSTOM_SAMPLE: "Use your own uploaded uplifter samples.",
+
+  // 13 new moods
+  BREEZE: "Light filtered noise with airy motion — good for gentle transitions and atmospheric lifts.",
+  TENSION: "Tight, dissonant rising texture with gritty noise — for suspense and build tension.",
+  HUM: "Low sustaining drone: steady, warm and harmonic — for pads and background weight.",
+  TWINKLE: "Bright bell-like plucks and high partials for magical, sparkly effects.",
+  METALLIC: "Sharp FM-style inharmonic metallic hits and scrapes.",
+  GLASS: "Thin, chiming resonant tones with high-frequency character.",
+  SUSPENSE: "Slow, creeping movement with filtered noise and subtle pitch warble.",
+  ECHO: "Rhythmic repeats and delays simulated in the generated buffer.",
+  DRONE: "Long sustained chord-like drone with slow LFO movement.",
+  RUMBLE: "Deep, subby noise and detuned low oscillators for impacts and distant thunder.",
+  SWISH: "Fast filtered noise sweep with stereo movement for transitions and movement.",
+  ZAP: "Short, aggressive pitch sweeps and FM zaps for sci-fi zap effects.",
+  ETHER: "Airy, wide pad with soft chorused harmonics for ambient textures."
+};
+
+function initAudio() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.smoothingTimeConstant = .78;
+  }
+  if (ctx.state === "suspended") {
+    ctx.resume();
+  }
+  return ctx;
+}
+
+// Sync UI parameters with JS values
+function syncParams() {
+  Object.keys(params).forEach(k => {
+    let el = $(k);
+    if (el) {
+      // If this is a select (curve), keep string; otherwise parse as number
+      if (el.tagName && el.tagName.toLowerCase() === "select") {
+        params[k] = el.value;
+      } else {
+        // parse numeric value
+        let num = parseFloat(el.value);
+        params[k] = isNaN(num) ? el.value : num;
+      }
+
+      let v = $(k + "V");
+      if (v) {
+        if (k === "duration") {
+          v.textContent = (+el.value).toFixed(1) + "s";
+        } else if (k.toLowerCase().includes("pitch")) {
+          v.textContent = el.value + "Hz";
+        } else {
+          v.textContent = el.value + "%";
+        }
+      }
+    }
+  });
+}
+
+// Shape curves for pitch modulation
+function shaped(t, d) {
+  let x = t / d;
+  if (params.curve === "Exponential") return x * x;
+  if (params.curve === "Logarithmic") return Math.sqrt(x);
+  if (params.curve === "S-Curve") return x * x * (3 - 2 * x);
+  if (params.curve === "Custom") return Math.pow(x, .7);
+  return x;
+}
+
+// Generate procedural SFX
+function generate() {
+  syncParams();
+  initAudio();
+  $("readyState").textContent = "GENERATING...";
+  $("generate").disabled = true;
+
+  setTimeout(() => {
+    let sr = ctx.sampleRate;
+    let d = Math.min(params.duration, 30);
+    let len = Math.floor(sr * d);
+    let out = ctx.createBuffer(2, len, sr);
+    let a = out.getChannelData(0);
+    let b = out.getChannelData(1);
+    let seed = Math.random() * 1000;
+
+    // Precompute for echoes and stereo
+    let echoDelaySamples = Math.floor(sr * 0.12);
+
+    for (let i = 0; i < len; i++) {
+      let t = i / sr;
+      let x = t / d;
+      let p = shaped(t, d);
+
+      // Base noise
+      let n = (Math.sin((i + seed) * 12.9898) * 43758.5453 % 1) * 2 - 1;
+      n += (Math.sin((i + seed) * 7.4321) * 12345.6789 % 1) * 2 - 1;
+      n /= 2;
+
+      // Base pitch
+      let f = params.startPitch + (params.endPitch - params.startPitch) * p;
+      f += Math.sin(t * 3.14159 * 0.5) * 20 * (1 - x); // subtle vibration
+
+      // Envelope
+      let env = Math.sin(Math.min(1, x * 12) * Math.PI / 2) * Math.pow(1 - x, .25);
+      env += Math.sin(Math.min(1, x * 8) * Math.PI / 2) * Math.pow(1 - x, .5) * 0.3;
+
+      // Base tonal content
+      let tone = Math.sin(2 * Math.PI * f * t);
+      tone += Math.sin(2 * Math.PI * f * 1.5 * t) * 0.4;
+      tone += Math.sin(2 * Math.PI * f * 0.5 * t) * 0.2;
+
+      let val = 0;
+
+      // Mood-specific generation (including new moods)
+      if (mood === "UPLIFTER") {
+        val = (tone * .7 + n * params.noise / 100 * .45) * env * (.25 + .75 * p);
+      }
+      else if (mood === "DOWNLIFTER") {
+        val = (Math.sin(2 * Math.PI * (params.endPitch + (params.startPitch - params.endPitch) * (1 - p)) * t) + n * .2) * (1 - x);
+      }
+      else if (mood === "IMPACT") {
+        val = (Math.sin(2 * Math.PI * (45 + 160 * Math.exp(-t * 14)) * t) * .9 + n * Math.exp(-t * 30) * .7) * Math.exp(-t * 2.5);
+      }
+      else if (mood === "RISER") {
+        val = (Math.sin(2 * Math.PI * f * t) + n * .35) * env;
+      }
+      else if (mood === "DROP") {
+        val = (x < .35 ? Math.sin(2 * Math.PI * (300 - 500 * x) * t) * x : Math.sin(2 * Math.PI * (38 + 30 * Math.exp(-(x - .35) * 5)) * t)) * env;
+      }
+      else if (mood === "GLITCH") {
+        val = (Math.floor(t * 15) % 2 ? Math.sin(2 * Math.PI * f * t) : n) * ((Math.floor(t * 22) % 4) / 4) * env;
+      }
+      else if (mood === "LASER") {
+        val = Math.sin(2 * Math.PI * f * t + Math.sin(2 * Math.PI * f * .31 * t) * 6) * env;
+      }
+      else if (mood === "WHOOSH") {
+        val = n * (.3 + .7 * Math.sin(Math.PI * x)) * Math.sin(2 * Math.PI * (200 + 5000 * p) * t) * .25;
+      }
+      else if (mood === "SWEEP") {
+        val = (n * .55 + tone * .45) * env;
+      }
+      else if (mood === "HIT") {
+        val = (Math.sin(2 * Math.PI * (180 - 100 * x) * t) + n * .35) * Math.exp(-t * 8);
+      }
+      else if (mood === "BASS") {
+        val = Math.tanh(Math.sin(2 * Math.PI * (45 + 100 * Math.exp(-t * 5)) * t) * 2) * Math.exp(-t * 1.5);
+      }
+      else if (mood === "SCI-FI") {
+        val = Math.sin(2 * Math.PI * f * t + Math.sin(2 * Math.PI * f * 1.618 * t) * 4) * env;
+      }
+      else if (mood === "ROBOT") {
+        val = Math.sign(Math.sin(2 * Math.PI * f * t)) * Math.sin(2 * Math.PI * 30 * t) * env;
+      }
+      else if (mood === "CUSTOM_SAMPLE") {
+        val = 0;
+      }
+
+      // ---------- New moods ----------
+      else if (mood === "BREEZE") {
+        // Gentle airy filtered noise with light tonal shimmer
+        let airy = n * (0.25 + 0.75 * Math.sin(Math.PI * x));
+        let shimmer = Math.sin(2 * Math.PI * (f * 1.8 + Math.sin(t * 0.5) * 3) * t) * 0.35;
+        val = (airy * 0.9 + shimmer * 0.6) * Math.pow(env, 0.9) * 0.6;
+      }
+      else if (mood === "TENSION") {
+        // Dissonant cluster with rising noise grit
+        let det = Math.sin(2 * Math.PI * (f * 1.01) * t) * 0.6 + Math.sin(2 * Math.PI * (f * 1.03) * t) * 0.5;
+        let grit = n * (0.6 + 0.8 * p);
+        val = (det * 0.6 + grit * 0.9) * Math.pow(x, 0.2) * (1 - Math.exp(-x * 6));
+      }
+      else if (mood === "HUM") {
+        // Low drone with slow detune LFO
+        let lfo = Math.sin(t * 2 * Math.PI * 0.2) * 0.5 + 0.5;
+        val = Math.sin(2 * Math.PI * (Math.max(40, f / 8) * (0.98 + lfo * 0.02)) * t) * 0.8 * (1 - x * 0.02);
+      }
+      else if (mood === "TWINKLE") {
+        // Short bell-like partials triggered across the duration
+        let hit = Math.sin(2 * Math.PI * (f * (1 + 2 * Math.sin(t * 60))) * t) * Math.exp(-((t * 12) % 1) * 6);
+        val = hit * (0.4 + 0.6 * Math.sin(Math.PI * x)) + n * 0.06 * (1 - x);
+      }
+      else if (mood === "METALLIC") {
+        // FM-style metallic texture
+        let mod = Math.sin(2 * Math.PI * f * 2.7 * t) * 6;
+        val = Math.sin(2 * Math.PI * f * t + mod) * env * (0.6 + n * 0.2);
+      }
+      else if (mood === "GLASS") {
+        // Inharmonic high bells
+        let inharm = Math.sin(2 * Math.PI * (f * 1.002 + 17) * t) * 0.6 + Math.sin(2 * Math.PI * (f * 1.5 + 31) * t) * 0.3;
+        val = inharm * Math.pow(env, 0.7) * 0.8 + n * 0.05;
+      }
+      else if (mood === "SUSPENSE") {
+        // Slow filtered noise + pitch wobble
+        let wobble = Math.sin(t * 2 * Math.PI * (2 + p * 6)) * 0.5;
+        let filtered = n * (0.3 + 0.7 * Math.sin(Math.PI * x));
+        val = (filtered * 0.8 + Math.sin(2 * Math.PI * (f + wobble * 20) * t) * 0.5) * (0.2 + 0.8 * p);
+      }
+      else if (mood === "ECHO") {
+        // Basic echo simulated by reusing previous samples
+        val = (tone * .6 + n * 0.4) * env;
+        if (i > echoDelaySamples) {
+          val += a[i - echoDelaySamples] * 0.45; // echo tap
+        }
+      }
+      else if (mood === "DRONE") {
+        // Long pad-like drone: stacking detuned sines
+        let det1 = Math.sin(2 * Math.PI * (f * 0.5) * t) * 0.6;
+        let det2 = Math.sin(2 * Math.PI * (f * 0.5007) * t) * 0.55;
+        let sub = Math.sin(2 * Math.PI * (Math.max(40, f * 0.25)) * t) * 0.4;
+        val = (det1 + det2 + sub) * 0.5 * Math.pow(1 - x, 0.05);
+      }
+      else if (mood === "RUMBLE") {
+        // Low noise + sine transient
+        let low = Math.tanh(n * 2) * (1 - x * 0.6);
+        let transient = Math.sin(2 * Math.PI * (50 + 60 * Math.exp(-t * 6)) * t) * Math.exp(-t * 3);
+        val = (low * 0.9 + transient * 0.6) * 0.9;
+      }
+      else if (mood === "SWISH") {
+        // Fast moving filtered noise across stereo
+        let senv = Math.sin(Math.PI * x) * (1 - x);
+        val = n * 1.2 * senv * Math.sin(2 * Math.PI * (200 + 4800 * p) * t) * 0.25;
+      }
+      else if (mood === "ZAP") {
+        // Short aggressive pitch sweep
+        let sweepF = params.startPitch + (params.endPitch - params.startPitch) * Math.pow(x, 0.2);
+        val = Math.sin(2 * Math.PI * (sweepF * (1 + Math.sin(t * 800) * 0.005)) * t) * Math.exp(-t * 12);
+        val *= (Math.random() > 0.98 ? 1.5 : 1);
+      }
+      else if (mood === "ETHER") {
+        // Airy pad with slow chorus-like detune
+        let c1 = Math.sin(2 * Math.PI * (f * 0.6 + Math.sin(t * 0.1) * 3) * t) * 0.45;
+        let c2 = Math.sin(2 * Math.PI * (f * 0.601 + Math.cos(t * 0.09) * 3) * t) * 0.4;
+        val = (c1 + c2) * 0.6 * Math.pow(1 - x, 0.02) + n * 0.03;
+      }
+      // ---------- end new moods ----------
+
+      // Final shaping
+      val = Math.tanh(val * (1 + params.drive / 18)) * params.intensity / 100 * .75;
+
+      a[i] = val;
+      // Stereo width: small phase offset between channels
+      b[i] = val * (.85 + .15 * Math.sin(t * 5 * params.stereo / 100));
+    }
+
+    buffer = out;
+    pausedAt = 0;
+    drawWave();
+    $("readyState").textContent = "SFX READY";
+    $("generate").disabled = false;
+    $("projectStatus").textContent = "UNSAVED PROJECT · SFX READY";
+  }, 90);
+}
+
+// Distortion effect
+function distortionCurve(amount) {
+  let n = 44100;
+  let c = new Float32Array(n);
+  let k = amount * 4;
+  for (let i = 0; i < n; i++) {
+    let x = i * 2 / n - 1;
+    c[i] = (1 + k) * x / (1 + k * Math.abs(x));
+  }
+  return c;
+}
+
+// Build audio effect chain
+function buildChain(source) {
+  let c = ctx;
+  let input = source;
+
+  function gainNode(v = 1) {
+    let g = c.createGain();
+    g.gain.value = v;
+    return g;
+  }
+
+  if (effectState.distortion.on) {
+    let w = c.createWaveShaper();
+    w.curve = distortionCurve(effectState.distortion.val / 20);
+    input.connect(w);
+    input = w;
+  }
+
+  if (effectState.bitcrush.on) {
+    let p = c.createScriptProcessor(1024, 2, 2);
+    let step = Math.max(1, Math.floor(effectState.bitcrush.val / 3));
+    let count = 0;
+    let last = [0, 0];
+    p.onaudioprocess = e => {
+      for (let ch = 0; ch < 2; ch++) {
+        let ins = e.inputBuffer.getChannelData(ch);
+        let outs = e.outputBuffer.getChannelData(ch);
+        for (let i = 0; i < ins.length; i++) {
+          if (count++ % step === 0) last[ch] = Math.round(ins[i] * 32) / 32;
+          outs[i] = last[ch];
+        }
+      }
+    };
+    input.connect(p);
+    input = p;
+  }
+
+  if (effectState.filter.on) {
+    let f = c.createBiquadFilter();
+    f.type = "lowpass";
+    f.frequency.value = 200 + effectState.filter.val * 90;
+    input.connect(f);
+    input = f;
+  }
+
+  if (effectState.delay.on) {
+    let d = c.createDelay(1);
+    let g = gainNode(effectState.delay.val / 130);
+    d.delayTime.value = .08 + effectState.delay.val / 160;
+    input.connect(d);
+    d.connect(g);
+    g.connect(d);
+    input.connect(d);
+    input = d;
+  }
+
+  if (effectState.tremolo.on) {
+    let g = gainNode();
+    let o = c.createOscillator();
+    let og = gainNode(effectState.tremolo.val / 150);
+    o.frequency.value = 5;
+    o.connect(og);
+    og.connect(g.gain);
+    o.start();
+    // Stop tremolo oscillator when source ends (if source has onended)
+    if (source && typeof source.onended === "function") {
+      let orig = source.onended;
+      source.onended = () => {
+        try { o.stop(); } catch (e) {}
+        if (orig) orig();
+      };
+    }
+    input.connect(g);
+    input = g;
+  }
+
+  if (effectState.width.on) {
+    let p = c.createStereoPanner();
+    p.pan.value = (effectState.width.val - 100) / 100 * .8;
+    input.connect(p);
+    input = p;
+  }
+
+  if (effectState.reverbFx.on || params.reverb > 0) {
+    let cv = c.createConvolver();
+    let ir = c.createBuffer(2, Math.floor(c.sampleRate * .8), c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      let d = ir.getChannelData(ch);
+      for (let i = 0; i < d.length; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+      }
+    }
+    cv.buffer = ir;
+    let wet = gainNode((effectState.reverbFx.on ? effectState.reverbFx.val : params.reverb) / 170);
+    input.connect(cv);
+    cv.connect(wet);
+    wet.connect(analyser);
+  }
+
+  input.connect(analyser);
+  analyser.connect(ctx.destination);
+}
+
+// Play generated SFX
+function play(offset = pausedAt) {
+  if (!buffer && mood !== "CUSTOM_SAMPLE") return;
+  stop(false);
+  initAudio();
+
+  if (mood === "CUSTOM_SAMPLE" && customSamples.length > 0) {
+    // Play the selected custom sample
+    let sample = customSamples.find(s => s.selected);
+    if (sample && sample.audioBuffer) {
+      let s = ctx.createBufferSource();
+      s.buffer = sample.audioBuffer;
+      liveSource = s;
+      buildChain(s);
+      startedAt = ctx.currentTime - offset;
+      // start at offset within sample if offset>0
+      let startOffset = Math.min(offset, sample.audioBuffer.duration || 0);
+      s.start(0, startOffset);
+      s.onended = () => {
+        if (liveSource === s) {
+          liveSource = null;
+          pausedAt = 0;
+          $("audioState").textContent = "AUDIO IDLE";
+          signal(false);
+        }
+      };
+      $("audioState").textContent = "PLAYING LIVE SIGNAL";
+      signal(true);
+      return;
+    }
+  }
+
+  if (!buffer) return;
+
+  let s = ctx.createBufferSource();
+  s.buffer = buffer;
+  liveSource = s;
+  buildChain(s);
+  startedAt = ctx.currentTime - offset;
+  s.start(0, offset);
+  s.onended = () => {
+    if (liveSource === s) {
+      liveSource = null;
+      pausedAt = 0;
+      $("audioState").textContent = "AUDIO IDLE";
+      signal(false);
+    }
+  };
+  $("audioState").textContent = "PLAYING LIVE SIGNAL";
+  signal(true);
+}
+
+// Stop playback
+function stop(reset = true) {
+  if (liveSource) {
+    try {
+      liveSource.stop();
+    } catch (e) {}
+    liveSource = null;
+  }
+  if (reset) pausedAt = 0;
+  signal(false);
+}
+
+// Pause playback
+function pause() {
+  if (liveSource) {
+    pausedAt = Math.min(buffer ? buffer.duration : 0, ctx.currentTime - startedAt);
+    stop(false);
+    $("audioState").textContent = "PAUSED";
+  }
+}
+
+// Update signal path visualization
+function signal(on) {
+  $("signalPath").classList.toggle("path-live", on);
+}
+
+// Draw waveform
+function drawWave() {
+  let can = $("waveCanvas");
+  let g = can.getContext("2d");
+  let w = can.width = can.clientWidth * devicePixelRatio;
+  let h = can.height = 190 * devicePixelRatio;
+  g.scale(devicePixelRatio, devicePixelRatio);
+  w /= devicePixelRatio;
+  h /= devicePixelRatio;
+
+  g.fillStyle = "#080d14";
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = "#263447";
+  g.beginPath();
+  g.moveTo(0, h / 2);
+  g.lineTo(w, h / 2);
+  g.stroke();
+
+  // If no buffer and no selected custom sample, nothing to draw
+  let selectedSample = customSamples.find(s => s.selected);
+  if (!buffer && !(mood === "CUSTOM_SAMPLE" && selectedSample && selectedSample.audioBuffer)) return;
+
+  let data;
+  let duration;
+  if (buffer) {
+    data = buffer.getChannelData(0);
+    duration = buffer.duration;
+  } else if (selectedSample && selectedSample.audioBuffer) {
+    data = selectedSample.audioBuffer.getChannelData(0);
+    duration = selectedSample.audioBuffer.duration;
+  } else {
+    data = new Float32Array(0);
+    duration = 0;
+  }
+
+  let start = Math.floor(data.length * (+$("trimStart").value / 100));
+  let end = Math.floor(data.length * (+$("trimEnd").value / 100));
+  start = Math.max(0, Math.min(start, data.length));
+  end = Math.max(0, Math.min(end, data.length));
+  let slice = data.subarray(start, Math.max(start, end));
+  let step = Math.max(1, Math.floor(slice.length / (w * zoom)));
+
+  g.strokeStyle = "#79d9d2";
+  g.lineWidth = 1;
+  g.beginPath();
+  for (let x = 0, i = 0; x < w && i < slice.length; x++, i += step) {
+    let y = h / 2 + slice[i] * h * .42;
+    if (x === 0) g.moveTo(x, y);
+    else g.lineTo(x, y);
+  }
+  g.stroke();
+
+  $("timeMarks").textContent = "0s · " + Math.min(duration, duration / 3).toFixed(1) + "s · " + Math.min(duration, duration * 2 / 3).toFixed(1) + "s · " + duration.toFixed(1) + "s";
+}
+
+// Analyzer loop for visualizations
+function analyserLoop() {
+  requestAnimationFrame(analyserLoop);
+  if (!analyser || frozen) return;
+
+  let td = new Uint8Array(analyser.fftSize);
+  let fd = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteTimeDomainData(td);
+  analyser.getByteFrequencyData(fd);
+  drawData($("scope"), td, false);
+  drawData($("fft"), fd, true);
+
+  let peak = 0;
+  let sum = 0;
+  let maxIndex = 0;
+  fd.forEach((v, i) => {
+    if (v > peak) {
+      peak = v;
+      maxIndex = i;
+    }
+    sum += v * v;
+  });
+  $("peakBar").style.width = peak / 255 * 100 + "%";
+  $("rmsBar").style.width = Math.sqrt(sum / fd.length) / 255 * 100 + "%";
+  $("stereoBar").style.width = (50 + Math.sin(Date.now() / 300) * peak / 510 * 50) + "%";
+  let sampleRate = (ctx && ctx.sampleRate) ? ctx.sampleRate : 44100;
+  let hz = Math.round(maxIndex * sampleRate / analyser.fftSize);
+  $("freqDisplay").textContent = hz ? hz + " Hz" : "— Hz";
+}
+
+// Draw analyzer data
+function drawData(c, data, bars) {
+  let g = c.getContext("2d");
+  let w = c.width = c.clientWidth * devicePixelRatio;
+  let h = c.height = c.clientHeight * devicePixelRatio;
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = "#080d14";
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = "#79d9d2";
+  g.fillStyle = "#79d9d2";
+
+  if (bars) {
+    let n = 80;
+    for (let i = 0; i < n; i++) {
+      let k = Math.floor(Math.pow(i / (n - 1), 2) * (data.length - 1));
+      let v = data[k] / 255;
+      g.fillRect(i * w / n, h - v * h, w / n - 1, v * h);
+    }
+  } else {
+    g.beginPath();
+    data.forEach((v, i) => {
+      let y = v / 255 * h;
+      let x = i / data.length * w;
+      i ? g.lineTo(x, y) : g.moveTo(x, y);
+    });
+    g.stroke();
+  }
+}
+
+// Render effects rack
+function renderEffects() {
+  let rack = $("effectsRack");
+  effects.forEach(([name, key, val]) => {
+    let d = document.createElement("div");
+    d.className = "fx";
+    d.innerHTML = '<div class="fx-head"><span>' + name + '</span><button class="text-[#79d9d2]" aria-label="Toggle ' + name + '">BYPASS</button></div><input class="range mt-3" type="range" min="0" max="100" value="' + val + '">';
+    let btn = d.querySelector("button");
+    let r = d.querySelector("input");
+    btn.onclick = () => {
+      effectState[key].on = !effectState[key].on;
+      d.classList.toggle("on", effectState[key].on);
+      btn.textContent = effectState[key].on ? "ON" : "BYPASS";
+    };
+    r.oninput = () => effectState[key].val = +r.value;
+    rack.appendChild(d);
+  });
+}
+
+// Presets for quick generation
+const presets = {
+  "EDM UPLIFTER": ["UPLIFTER", 8, 140, 6200],
+  "BIG CINEMATIC RISE": ["RISER", 12, 65, 3600],
+  "DIGITAL ERROR": ["GLITCH", 3, 350, 900],
+  "CYBER LASER": ["LASER", 2, 500, 7600],
+  "BASS DROP": ["DROP", 4, 300, 55],
+  "SPACE WHOOSH": ["WHOOSH", 5, 120, 2400],
+  "MECHANICAL HIT": ["HIT", 1.2, 290, 120],
+  "FUTURE IMPACT": ["IMPACT", 2, 180, 70],
+  "GLITCH TRANSITION": ["GLITCH", 3.5, 120, 2800],
+  "CUSTOM UPLIFTER 1": ["UPLIFTER", 6, 80, 4000],
+  "CUSTOM UPLIFTER 2": ["UPLIFTER", 4, 100, 5000],
+  "AIRY BREEZE": ["BREEZE", 6, 120, 2400],
+  "TENSE BUILD": ["TENSION", 10, 80, 2800],
+  "LOW HUM PAD": ["HUM", 20, 40, 600],
+  "MAGIC TWINKLE": ["TWINKLE", 3, 1200, 4800],
+  "METALLIC SCRAPE": ["METALLIC", 2, 600, 7200],
+  "GLASS CHIME": ["GLASS", 4, 1800, 8200],
+  "SUSPENSE CREEP": ["SUSPENSE", 12, 200, 1200],
+  "ECHO TAP": ["ECHO", 5, 450, 2200],
+  "DEEP DRONE": ["DRONE", 25, 50, 200],
+  "DEEP RUMBLE": ["RUMBLE", 6, 60, 300],
+  "FAST SWISH": ["SWISH", 1.5, 180, 3400],
+  "SCI-FI ZAP": ["ZAP", 0.8, 1200, 9000],
+  "ETHER PAD": ["ETHER", 18, 120, 2600],
+  "SHORT SNAP": ["HIT", 0.6, 900, 2000],
+  "LONG SWELL": ["RISER", 16, 60, 3600],
+  "NOISY TRANSITION": ["WHOOSH", 3, 200, 5000],
+  "GLITCHY PERC": ["GLITCH", 2.2, 400, 1800],
+  "SUB SLAM": ["BASS", 2.5, 60, 80],
+  "PINGY PLUCK": ["TWINKLE", 1.2, 1500, 6000],
+  "METAL HIT": ["METALLIC", 0.9, 800, 9000],
+  "REVERB WASH": ["ECHO", 14, 100, 2400],
+  "QUIET HUM": ["HUM", 12, 50, 300],
+  "DISTORTED RISE": ["UPLIFTER", 7, 120, 7000],
+  "STING": ["IMPACT", 0.7, 1000, 120],
+  "DREARY DRONE": ["DRONE", 40, 30, 400],
+  "GLASS SPARK": ["GLASS", 1.6, 2000, 10000],
+  "TENSION PULSE": ["TENSION", 6, 160, 900],
+  "ZAP STAB": ["ZAP", 0.5, 2000, 10000],
+  "ATMOS ETHER": ["ETHER", 30, 110, 2400]
+};
+
+// Set mood and update UI
+function setMood(m) {
+  mood = m;
+  document.querySelectorAll(".mood").forEach(b => b.classList.toggle("active", b.dataset.mood === m));
+  $("generatorTitle").textContent = m + " GENERATOR";
+  $("generatorDesc").textContent = help[m] || "Select a mood to see description.";
+  $("moodHelp").innerHTML = "<strong class='text-[#d7f56b]'>" + m + "</strong> — " + (help[m] || "No description available.");
+}
+
+// Randomize parameters
+function randomize() {
+  let ms = Object.keys(help);
+  setMood(ms[Math.floor(Math.random() * ms.length)]);
+  $("duration").value = (1 + Math.random() * 10).toFixed(1);
+  $("startPitch").value = Math.floor(30 + Math.random() * 400);
+  $("endPitch").value = Math.floor(700 + Math.random() * 7000);
+  ["noise", "tone", "drive", "reverb", "intensity"].forEach(k => $(k).value = Math.floor(20 + Math.random() * 70));
+  syncParams();
+  generate();
+}
+
+// Get current project state
+function project() {
+  return {
+    name: ($("projectName").value || "").trim(),
+    mood,
+    params,
+    effectState,
+    customSamples: customSamples.map(s => ({ name: s.name, selected: !!s.selected, duration: s.duration || 0 }))
+  };
+}
+
+// Download file
+function download(name, data, type) {
+  let url = URL.createObjectURL(new Blob([data], { type }));
+  let a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Export WAV
+function exportWav() {
+  if (!buffer && !(mood === "CUSTOM_SAMPLE" && customSamples.some(s => s.selected && s.audioBuffer))) {
+    $("exportStatus").textContent = "ERROR: Generate or select an SFX before export.";
+    return;
+  }
+
+  let rate = +$("sampleRate").value;
+  let bits = +$("bitDepth").value;
+  let channels = 2;
+  let sourceData = buffer ? buffer : customSamples.find(s => s.selected)?.audioBuffer;
+  if (!sourceData) {
+    $("exportStatus").textContent = "ERROR: No audio data to export.";
+    return;
+  }
+  let n = Math.floor(sourceData.duration * rate);
+  let bytes = bits / 8;
+  let ab = new ArrayBuffer(44 + n * channels * bytes);
+  let v = new DataView(ab);
+  let p = 0;
+
+  let put = s => {
+    for (let i = 0; i < s.length; i++) v.setUint8(p++, s.charCodeAt(i));
+  };
+
+  let u32 = x => { v.setUint32(p, x, true); p += 4; };
+  let u16 = x => { v.setUint16(p, x, true); p += 2; };
+
+  put("RIFF");
+  u32(ab.byteLength - 8);
+  put("WAVEfmt ");
+  u32(16);
+  u16(1);
+  u16(channels);
+  u32(rate);
+  u32(rate * channels * bytes);
+  u16(channels * bytes);
+  u16(bits);
+  put("data");
+  u32(n * channels * bytes);
+
+  for (let i = 0; i < n; i++) {
+    for (let ch = 0; ch < 2; ch++) {
+      let sourceArr = sourceData.getChannelData(ch);
+      let idx = Math.min(sourceArr.length - 1, Math.floor(i * sourceData.sampleRate / rate));
+      let x = sourceArr[idx];
+      if (bits === 16) {
+        v.setInt16(p, Math.max(-1, Math.min(1, x)) * 32767, true);
+        p += 2;
+      } else {
+        let z = Math.round(Math.max(-1, Math.min(1, x)) * 8388607);
+        v.setUint8(p++, z & 255);
+        v.setUint8(p++, (z >> 8) & 255);
+        v.setUint8(p++, (z >> 16) & 255);
+      }
+    }
+  }
+
+  download(
+    (($("projectName").value || "sfx-maker").trim().replace(/[^a-z0-9-_]+/gi, "-") || "sfx-maker") + ".wav",
+    ab,
+    "audio/wav"
+  );
+  $("exportStatus").textContent = "WAV EXPORTED SUCCESSFULLY.";
+}
+
+// Keyboard synth
+function keyboard() {
+  let keys = ["A", "S", "D", "F", "G", "H", "J", "K", "L", "Z", "X", "C", "V", "B", "N", "M"];
+  let freqs = [261, 294, 330, 349, 392, 440, 494, 523, 587, 622, 659, 698, 784, 880, 988, 1047];
+
+  keys.forEach((k, i) => {
+    let b = document.createElement("button");
+    b.className = "key" + ([1, 3, 6, 8, 10, 13].includes(i) ? " black" : "");
+    b.textContent = k;
+    b.dataset.key = k;
+    b.onpointerdown = () => note(freqs[i], b);
+    $("keyboard").appendChild(b);
+  });
+
+  let held = new Set();
+  addEventListener("keydown", e => {
+    let i = keys.indexOf(e.key.toUpperCase());
+    if (i >= 0 && !held.has(e.key)) {
+      held.add(e.key);
+      note(freqs[i], document.querySelector('[data-key="' + keys[i] + '"]'));
+    }
+  });
+  addEventListener("keyup", e => held.delete(e.key));
+}
+
+// Play a note
+function note(freq, el) {
+  initAudio();
+  let o = ctx.createOscillator();
+  let g = ctx.createGain();
+  o.type = "sawtooth";
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(.0001, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.16, ctx.currentTime + .015);
+  g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + .45);
+  o.connect(g);
+  buildChain(g);
+  o.start();
+  o.stop(ctx.currentTime + .5);
+  el.classList.add("down");
+  setTimeout(() => el.classList.remove("down"), 120);
+  signal(true);
+  setTimeout(() => signal(false), 520);
+}
+
+// Enter studio
+function enter() {
+  initAudio();
+  $("intro").classList.add("hidden");
+  $("studio").classList.remove("hidden");
+}
+
+// Add custom sample to library
+function addCustomSample(file) {
+  // Ensure audio context exists before decoding
+  initAudio();
+  let reader = new FileReader();
+  reader.onload = function(e) {
+    // e.target.result is an ArrayBuffer
+    ctx.decodeAudioData(e.target.result).then(audioBuffer => {
+      let sample = {
+        name: file.name.replace(/\.[^/.]+$/, ""),
+        audioBuffer: audioBuffer,
+        file: file,
+        duration: audioBuffer.duration,
+        selected: false
+      };
+      customSamples.push(sample);
+      renderCustomSamples();
+    }).catch(err => {
+      console.error("Error decoding audio:", err);
+      // Add a placeholder entry (no audioBuffer) so UI shows it as missing
+      let sample = {
+        name: file.name.replace(/\.[^/.]+$/, ""),
+        audioBuffer: null,
+        file: file,
+        duration: 0,
+        selected: false
+      };
+      customSamples.push(sample);
+      renderCustomSamples();
+    });
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// Render custom samples in the UI
+function renderCustomSamples() {
+  let library = $("sampleLibrary");
+  library.innerHTML = "";
+
+  customSamples.forEach((sample, index) => {
+    let card = document.createElement("div");
+    card.className = "sample-card";
+    if (sample.selected) {
+      card.style.borderColor = "#79d9d2";
+      card.style.background = "#13232a";
+    }
+
+    let durationText = sample.duration ? sample.duration.toFixed(2) + "s" : "—";
+
+    card.innerHTML = `
+      <div class="sample-name">${sample.name}</div>
+      <div class="sample-actions">
+        <button class="sample-btn play-sample" data-index="${index}">▶ PLAY</button>
+        <button class="sample-btn select-sample" data-index="${index}">${sample.selected ? "SELECTED" : "SELECT"}</button>
+        <button class="sample-btn remove-sample" data-index="${index}">✕ REMOVE</button>
+      </div>
+      <div class="tech text-[10px] text-[#718195] mt-1">${durationText}</div>
+    `;
+
+    // Add event listeners
+    let playBtn = card.querySelector(".play-sample");
+    let selectBtn = card.querySelector(".select-sample");
+    let removeBtn = card.querySelector(".remove-sample");
+
+    if (!sample.audioBuffer) {
+      playBtn.setAttribute("disabled", "disabled");
+      selectBtn.setAttribute("disabled", "disabled");
+      playBtn.title = "Audio not decoded or unavailable. Re-upload or remove this entry.";
+      selectBtn.title = "Audio not decoded or unavailable.";
+    } else {
+      playBtn.removeAttribute("disabled");
+      selectBtn.removeAttribute("disabled");
+    }
+
+    playBtn.onclick = () => {
+      if (!sample.audioBuffer) return;
+      stop();
+      mood = "CUSTOM_SAMPLE";
+      customSamples.forEach(s => s.selected = false);
+      sample.selected = true;
+      renderCustomSamples();
+      play();
+    };
+
+    selectBtn.onclick = () => {
+      if (!sample.audioBuffer) return;
+      customSamples.forEach(s => s.selected = false);
+      sample.selected = true;
+      renderCustomSamples();
+      mood = "CUSTOM_SAMPLE";
+      setMood("CUSTOM_SAMPLE");
+      if (buffer) {
+        buffer = null;
+        drawWave();
+      }
+    };
+
+    removeBtn.onclick = () => {
+      customSamples.splice(index, 1);
+      renderCustomSamples();
+    };
+
+    library.appendChild(card);
+  });
+}
+
+// Initialize the app
+function init() {
+  // Set up event listeners
+  ["enterBtn", "exploreBtn", "skipBtn"].forEach(id => {
+    let el = $(id);
+    if (el) el.onclick = enter;
+  });
+  let hbtn = $("helpBtn");
+  if (hbtn) hbtn.onclick = () => $("moodHelp").classList.toggle("hidden");
+  document.querySelectorAll(".mood").forEach(b => b.onclick = () => setMood(b.dataset.mood));
+  $("generate").onclick = generate;
+  $("surprise").onclick = randomize;
+  $("play").onclick = () => play();
+  $("pause").onclick = pause;
+  $("stop").onclick = () => stop();
+  $("restart").onclick = () => play(0);
+  $("zoomIn").onclick = () => {
+    zoom = Math.min(8, zoom * 1.5);
+    drawWave();
+  };
+  $("zoomOut").onclick = () => {
+    zoom = Math.max(1, zoom / 1.5);
+    drawWave();
+  };
+  $("freeze").onclick = () => {
+    frozen = !frozen;
+    $("freeze").textContent = frozen ? "UNFREEZE" : "FREEZE";
+  };
+  $("trimStart").oninput = drawWave;
+  $("trimEnd").oninput = drawWave;
+  $("exportBtn").onclick = exportWav;
+
+  // Custom sample upload
+  $("addSampleBtn").onclick = () => $("sampleUpload").click();
+  $("sampleUpload").onchange = (e) => {
+    if (e.target.files.length > 0) {
+      Array.from(e.target.files).forEach(file => addCustomSample(file));
+      e.target.value = ""; // Reset input
+    }
+  };
+
+  // Project management
+  $("newProject").onclick = () => {
+    buffer = null;
+    setMood("UPLIFTER");
+    $("projectName").value = "Untitled SFX";
+    $("readyState").textContent = "NEW PROJECT";
+    drawWave();
+    customSamples = [];
+    renderCustomSamples();
+  };
+
+  $("clearProject").onclick = () => {
+    stop();
+    buffer = null;
+    customSamples = [];
+    renderCustomSamples();
+    $("readyState").textContent = "SFX CLEARED";
+    drawWave();
+    $("projectStatus").textContent = "PROJECT CLEARED · UNSAVED";
+  };
+
+  $("saveProject").onclick = () => {
+    download(
+      ($("projectName").value || "sfx-project") + ".json",
+      JSON.stringify(project(), null, 2),
+      "application/json"
+    );
+    $("projectStatus").textContent = "PROJECT FILE SAVED · USE LOAD PROJECT TO RESTORE";
+  };
+
+  $("loadProject").onclick = () => $("loadFile").click();
+  $("loadFile").onchange = e => {
+    let f = e.target.files[0];
+    if (!f) return;
+    let r = new FileReader();
+    r.onload = () => {
+      try {
+        let p = JSON.parse(r.result);
+        $("projectName").value = p.name || "Loaded SFX";
+        Object.assign(params, p.params || {});
+        Object.keys(params).forEach(k => {
+          if ($(k)) $(k).value = params[k];
+        });
+        effectState = p.effectState || effectState;
+        syncParams();
+        setMood(p.mood || "UPLIFTER");
+        // Restore custom samples as placeholders (audioBuffer null)
+        customSamples = (p.customSamples || []).map(s => ({
+          name: s.name || "sample",
+          audioBuffer: null,
+          file: null,
+          duration: s.duration || 0,
+          selected: !!s.selected
+        }));
+        renderCustomSamples();
+        $("projectStatus").textContent = "PROJECT SETTINGS LOADED · REGENERATE SFX";
+      } catch (x) {
+        $("projectStatus").textContent = "LOAD ERROR · SELECT A VALID SFX MAKER PROJECT";
+      }
+    };
+    r.readAsText(f);
+  };
+
+  // About panel
+  $("aboutBtn").onclick = () => $("aboutPanel").classList.remove("hidden");
+  $("closeAbout").onclick = () => $("aboutPanel").classList.add("hidden");
+
+  // Presets
+  Object.entries(presets).forEach(([n, v]) => {
+    let b = document.createElement("button");
+    b.className = "tiny-btn text-left";
+    b.textContent = n;
+    b.onclick = () => {
+      setMood(v[0]);
+      ["duration", "startPitch", "endPitch"].forEach((k, i) => $(k).value = v[i + 1]);
+      syncParams();
+      generate();
+    };
+    $("presetGrid").appendChild(b);
+  });
+
+  // Initialize components
+  renderEffects();
+  keyboard();
+  syncParams();
+  analyserLoop();
+  lucide.createIcons();
+}
+
+// Start the app
+init();
+</script>
+
+</body>
+</html>

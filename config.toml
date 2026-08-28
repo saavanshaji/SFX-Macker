@@ -1,0 +1,15 @@
+# SFX Maker configuration (TOML)
+[app]
+name = "SFX Maker"
+version = "2026.08.28"
+
+[audio]
+default_sample_rate = 44100
+default_bit_depth = 16
+
+[presets]
+target_count = 90
+
+[ui]
+preset_collapsed_show = 12
+show_license_prompt_on_windows = true

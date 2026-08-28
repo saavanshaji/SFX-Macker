@@ -1,0 +1,18 @@
+<!-- SFX Maker configuration (XAML-like) -->
+<Config>
+  <App>
+    <Name>SFX Maker</Name>
+    <Version>2026.08.28</Version>
+  </App>
+  <Audio>
+    <DefaultSampleRate>44100</DefaultSampleRate>
+    <DefaultBitDepth>16</DefaultBitDepth>
+  </Audio>
+  <Presets>
+    <TargetCount>90</TargetCount>
+  </Presets>
+  <UI>
+    <PresetCollapsedShow>12</PresetCollapsedShow>
+    <ShowLicensePromptOnWindows>true</ShowLicensePromptOnWindows>
+  </UI>
+</Config>
